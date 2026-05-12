@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MutarjimUz - Lug'at</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+            padding: 16px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .header-title {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .search-container {
+            background: white;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-radius: 16px;
+            margin: 16px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .search-container.active {
+            display: block;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #f0f0f0;
+            border-radius: 24px;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+        
+        .search-box:focus-within {
+            background: #e8e8e8;
+            box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
+        }
+        
+        .search-box i {
+            color: #999;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+        
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .search-box input::placeholder {
+            color: #999;
+        }
+        
+        .language-toggle {
+            display: flex;
+            align-items: center;
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 8px;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .lang-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid transparent;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            color: #666;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .lang-btn.active {
+            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+            color: white;
+            border-color: #0052a3;
+        }
+        
+        .search-button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
+        }
+        
+        .search-button:active {
+            transform: scale(0.98);
+        }
+        
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+        
+        .results-container {
+            padding: 16px;
+        }
+        
+        .result-item {
+            background: white;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .result-item:active {
+            background: #f5f5f5;
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.15);
+        }
+        
+        .result-item-main {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            word-break: break-word;
+        }
+        
+        .result-item-sub {
+            font-size: 13px;
+            color: #999;
+            margin-top: 4px;
+        }
+        
+        .result-count {
+            text-align: center;
+            padding: 12px;
+            color: #0066cc;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-state-text {
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .full-result {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .result-field {
+            margin-bottom: 16px;
+        }
+        
+        .result-field-label {
+            font-size: 12px;
+            color: #0066cc;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .result-field-value {
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+            word-break: break-word;
+            line-height: 1.6;
+        }
+        
+        .result-field-value.arabic {
+            font-family: 'Amiri', serif;
+            direction: rtl;
+            text-align: right;
+            font-size: 22px;
+        }
+        
+        .divider {
+            height: 1px;
+            background: #f0f0f0;
+            margin: 12px 0;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            color: #666;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+        
+        .back-btn:active {
+            background: #e0e0e0;
+            color: #0066cc;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            padding: 8px;
+            text-decoration: none;
+            color: #999;
+            font-size: 11px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-radius: 12px;
+            margin: 4px;
+        }
+        
+        .nav-item:active {
+            background: rgba(0, 102, 204, 0.1);
+            color: #0066cc;
+        }
+        
+        .nav-item.active {
+            color: #0066cc;
+            background: rgba(0, 102, 204, 0.1);
+        }
+        
+        .nav-item i {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .heading-text {
+            text-align: center;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">🌍 MutarjimUz</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- AR-UZ Search Section -->
+        <div id="arUzSection" class="search-container">
+            <div class="heading-text">🇸🇦 Arabcha ↔ 🇺🇿 O'zbekcha</div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInputArUz" placeholder="So'z kiriting..." onkeypress="if(event.key === 'Enter') searchArUz()">
+            </div>
+            <div class="language-toggle">
+                <button class="lang-btn active" onclick="toggleLangArUz(this, 'ar-uz')">🇸🇦 → 🇺🇿</button>
+                <button class="lang-btn" onclick="toggleLangArUz(this, 'uz-ar')">🇺🇿 → 🇸🇦</button>
+            </div>
+            <button class="search-button" onclick="searchArUz()">
+                <i class="fas fa-search" style="margin-right: 8px;"></i>
+                Qidirish
+            </button>
+            <div id="resultsArUz" class="results-container" style="padding: 0;">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📚</div>
+                    <div class="empty-state-text">So'z izlash uchun yuqoridagi inputni foydalaning</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AR-AR Search Section -->
+        <div id="arArSection" class="search-container">
+            <div class="heading-text">🇸🇦 Arabcha Ma'nosi</div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInputArAr" placeholder="كلمة أدخل..." onkeypress="if(event.key === 'Enter') searchArAr()">
+            </div>
+            <button class="search-button" onclick="searchArAr()">
+                <i class="fas fa-search" style="margin-right: 8px;"></i>
+                Qidirish
+            </button>
+            <div id="resultsArAr" class="results-container" style="padding: 0;">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📚</div>
+                    <div class="empty-state-text">So'z izlash uchun yuqoridagi inputni foydalaning</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Tarjimon Section -->
+        <div id="aiSection" class="search-container">
+            <div class="heading-text">🤖 AI Tarjimon</div>
+            <div class="search-box">
+                <i class="fas fa-microphone"></i>
+                <input type="text" id="searchInputAi" placeholder="Matnni kiriting..." onkeypress="if(event.key === 'Enter') searchAi()">
+            </div>
+            <button class="search-button" onclick="searchAi()">
+                <i class="fas fa-magic" style="margin-right: 8px;"></i>
+                Tarjima Qilish
+            </button>
+            <div id="resultsAi" class="results-container" style="padding: 0;">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🚀</div>
+                    <div class="empty-state-text">AI Tarjimon funksiyalari keyinchalik qo'shiladi</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchMode('arUz', this)">
+            <i class="fas fa-exchange-alt"></i>
+            <span>Arabcha-Uzbek</span>
+        </div>
+        <div class="nav-item" onclick="switchMode('arAr', this)">
+            <i class="fas fa-book"></i>
+            <span>Arabcha Ma'nosi</span>
+        </div>
+        <div class="nav-item" onclick="switchMode('ai', this)">
+            <i class="fas fa-robot"></i>
+            <span>AI Tarjimon</span>
+        </div>
+    </div>
+
+    <script>
+        let currentLanguageMode = 'ar-uz';
+
+        function switchMode(mode, element) {
+            // Hide all sections
+            document.getElementById('arUzSection').classList.remove('active');
+            document.getElementById('arArSection').classList.remove('active');
+            document.getElementById('aiSection').classList.remove('active');
+
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+            // Show selected section and mark nav item as active
+            element.classList.add('active');
+            
+            if (mode === 'arUz') {
+                document.getElementById('arUzSection').classList.add('active');
+                setTimeout(() => document.getElementById('searchInputArUz').focus(), 100);
+            } else if (mode === 'arAr') {
+                document.getElementById('arArSection').classList.add('active');
+                setTimeout(() => document.getElementById('searchInputArAr').focus(), 100);
+            } else if (mode === 'ai') {
+                document.getElementById('aiSection').classList.add('active');
+                setTimeout(() => document.getElementById('searchInputAi').focus(), 100);
+            }
+        }
+
+        function toggleLangArUz(button, mode) {
+            document.querySelectorAll('.language-toggle .lang-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            currentLanguageMode = mode;
+        }
+
+        async function searchArUz() {
+            const query = document.getElementById('searchInputArUz').value.trim();
+            const resultsDiv = document.getElementById('resultsArUz');
+            
+            if (!query) {
+                alert("❌ Iltimos, so'z kiriting");
+                return;
+            }
+
+            resultsDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⏳</div><div class="empty-state-text">Qidirilmoqda...</div></div>';
+
+            try {
+                const response = await fetch(`/search/${currentLanguageMode}?word=${encodeURIComponent(query)}`);
+                
+                if (!response.ok) {
+                    throw new Error('API xatosi: ' + response.status);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.results || data.results.length === 0) {
+                    resultsDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-text">"' + query + '" uchun hech narsa topilmadi</div></div>';
+                    return;
+                }
+
+                renderShortResults(data.results, currentLanguageMode, 'resultsArUz');
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-text">Xatolik: ' + error.message + '</div></div>';
+            }
+        }
+
+        async function searchArAr() {
+            const query = document.getElementById('searchInputArAr').value.trim();
+            const resultsDiv = document.getElementById('resultsArAr');
+            
+            if (!query) {
+                alert("❌ Iltimos, so'z kiriting");
+                return;
+            }
+
+            resultsDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⏳</div><div class="empty-state-text">Qidirilmoqda...</div></div>';
+
+            try {
+                const response = await fetch(`/search/ar-ar?word=${encodeURIComponent(query)}`);
+                
+                if (!response.ok) {
+                    throw new Error('API xatosi: ' + response.status);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.results || data.results.length === 0) {
+                    resultsDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-text">"' + query + '" uchun hech narsa topilmadi</div></div>';
+                    return;
+                }
+
+                renderShortResults(data.results, 'ar-ar', 'resultsArAr');
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-text">Xatolik: ' + error.message + '</div></div>';
+            }
+        }
+
+        async function searchAi() {
+            const query = document.getElementById('searchInputAi').value.trim();
+            const resultsDiv = document.getElementById('resultsAi');
+            
+            if (!query) {
+                alert("❌ Iltimos, matn kiriting");
+                return;
+            }
+
+            resultsDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⏳</div><div class="empty-state-text">Tarjima qilinmoqda...</div></div>';
+
+            try {
+                const response = await fetch(`/search/ai?text=${encodeURIComponent(query)}`);
+                
+                if (!response.ok) {
+                    throw new Error('API xatosi: ' + response.status);
+                }
+                
+                const data = await response.json();
+                
+                resultsDiv.innerHTML = '<div class="full-result"><div class="result-field"><div class="result-field-label">Asl matn</div><div class="result-field-value">' + query + '</div></div><div class="divider"></div><div class="result-field"><div class="result-field-label">Tarjima</div><div class="result-field-value">' + (data.translation || 'Tarjima mavjud emas') + '</div></div></div>';
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-text">Xatolik: ' + error.message + '</div></div>';
+            }
+        }
+
+        function renderShortResults(results, searchType, resultsDivId) {
+            const resultsDiv = document.getElementById(resultsDivId);
+            let html = '<div class="result-count">✅ ' + results.length + ' ta natija topildi</div>';
+            
+            results.forEach((item, index) => {
+                let shortText = '';
+                let subText = '';
+                
+                if (searchType === 'ar-ar') {
+                    shortText = item.word || '';
+                    subText = item.meaning || '';
+                } else if (searchType === 'ar-uz') {
+                    shortText = item.arabic || '';
+                    subText = item.translation || '';
+                } else if (searchType === 'uz-ar') {
+                    shortText = item.uzbek || '';
+                    subText = item.arabic || '';
+                }
+                
+                html += '<div class="result-item" onclick="showFullResult(' + index + ', \'' + searchType + '\', \'' + resultsDivId + '\')">' +
+                        '<div class="result-item-main' + (searchType === 'ar-ar' || searchType === 'ar-uz' ? '' : '') + '">' + shortText + '</div>' +
+                        (subText ? '<div class="result-item-sub">' + subText + '</div>' : '') +
+                        '</div>';
+            });
+            
+            resultsDiv.innerHTML = html;
+            resultsDiv.dataset.results = JSON.stringify(results);
+        }
+
+        function showFullResult(index, searchType, resultsDivId) {
+            const resultsDiv = document.getElementById(resultsDivId);
+            const results = JSON.parse(resultsDiv.dataset.results);
+            const item = results[index];
+            
+            let content = '<button class="back-btn" onclick="backToResults(\'' + resultsDivId + '\', \'' + searchType + '\')"><i class="fas fa-arrow-left"></i></button>';
+            content += '<div class="full-result">';
+            
+            if (searchType === 'ar-ar') {
+                content += '<div class="result-field"><div class="result-field-label">So\'z</div><div class="result-field-value arabic">' + (item.word || '') + '</div></div>';
+                content += '<div class="divider"></div>';
+                content += '<div class="result-field"><div class="result-field-label">Ma\'nosi</div><div class="result-field-value">' + (item.meaning || '') + '</div></div>';
+                if (item.explanation) {
+                    content += '<div class="divider"></div>';
+                    content += '<div class="result-field"><div class="result-field-label">Izohlar</div><div class="result-field-value">' + item.explanation + '</div></div>';
+                }
+                if (item.root) {
+                    content += '<div class="divider"></div>';
+                    content += '<div class="result-field"><div class="result-field-label">Ildiz</div><div class="result-field-value arabic">' + item.root + '</div></div>';
+                }
+            } else if (searchType === 'ar-uz') {
+                content += '<div class="result-field"><div class="result-field-label">Arabcha</div><div class="result-field-value arabic">' + (item.arabic || '') + '</div></div>';
+                content += '<div class="divider"></div>';
+                content += '<div class="result-field"><div class="result-field-label">O\'zbekcha</div><div class="result-field-value">' + (item.translation || '') + '</div></div>';
+                if (item.description) {
+                    content += '<div class="divider"></div>';
+                    content += '<div class="result-field"><div class="result-field-label">Tavsif</div><div class="result-field-value">' + item.description + '</div></div>';
+                }
+            } else if (searchType === 'uz-ar') {
+                content += '<div class="result-field"><div class="result-field-label">O\'zbekcha</div><div class="result-field-value">' + (item.uzbek || '') + '</div></div>';
+                content += '<div class="divider"></div>';
+                content += '<div class="result-field"><div class="result-field-label">Arabcha</div><div class="result-field-value arabic">' + (item.arabic || '') + '</div></div>';
+                if (item.description) {
+                    content += '<div class="divider"></div>';
+                    content += '<div class="result-field"><div class="result-field-label">Tavsif</div><div class="result-field-value">' + item.description + '</div></div>';
+                }
+            }
+            
+            content += '</div>';
+            resultsDiv.innerHTML = content;
+        }
+
+        function backToResults(resultsDivId, searchType) {
+            const resultsDiv = document.getElementById(resultsDivId);
+            const results = JSON.parse(resultsDiv.dataset.results);
+            renderShortResults(results, searchType, resultsDivId);
+        }
+    </script>
+</body>
+</html>
